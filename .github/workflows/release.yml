@@ -40,7 +40,7 @@ jobs:
         if: ${{ !startsWith(matrix.rid, 'linux-musl-') }}
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.400'
+          dotnet-version: '10.0.405'
 
       - name: Publish, smoke test, and pack
         if: ${{ !startsWith(matrix.rid, 'linux-musl-') }}
@@ -51,7 +51,7 @@ jobs:
         run: >-
           docker run --rm
           -v "$PWD:/repo" -w /repo
-          mcr.microsoft.com/dotnet/sdk:10.0.400-alpine3.23
+          mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24
           sh -c 'apk add --no-cache build-base clang lld zlib-dev icu-libs libstdc++ &&
           dotnet run --file scripts/Publish-NativeAot.cs --
           --rid ${{ matrix.rid }} --package-version ${{ github.ref_name }}'
@@ -88,7 +88,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.400'
+          dotnet-version: '10.0.405'
 
       - name: Download native tool packages
         uses: actions/download-artifact@v8
@@ -132,7 +132,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.400'
+          dotnet-version: '10.0.405'
 
       - name: Download tool packages
         uses: actions/download-artifact@v8
