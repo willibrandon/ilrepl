@@ -29,7 +29,7 @@ public sealed record PromptHelpWidget(PromptState State, IReadOnlyList<Completio
         var bodyWidth = width - indent;
         var height = Math.Max(1, Height - 3);
         var rows = help.Rows(bodyWidth);
-        help.Scroll = Math.Clamp(help.Scroll, 0, Math.Max(0, rows.Count - height));
+        help.Fit(rows, height);
         var current = help.IsCurrent(State);
         var heading = help.Heading + (current ? "" : " · updating");
         var surface = ctx.Interactable(ic => ic.VStack(v =>

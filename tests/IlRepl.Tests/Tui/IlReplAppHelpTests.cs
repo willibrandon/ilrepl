@@ -277,7 +277,8 @@ public sealed class IlReplAppHelpTests
         await auto.KeyAsync(Hex1bKey.F1, ct: ct);
         await auto.WaitUntilAsync(snapshot => snapshot.GetLine(0).StartsWith("help ·", StringComparison.Ordinal));
         adapter.Resize(width, height);
-        await auto.WaitUntilAsync(snapshot => snapshot.Width == width && snapshot.Height == height,
+        await auto.WaitUntilAsync(snapshot => snapshot.Width == width && snapshot.Height == height
+            && snapshot.GetLine(height - 1).StartsWith("Esc back", StringComparison.Ordinal),
             description: "help uses the resized terminal");
         await auto.TypeAsync("ignored", ct: ct);
         await auto.KeyAsync(Hex1bKey.Backspace, ct: ct);
@@ -307,6 +308,37 @@ public sealed class IlReplAppHelpTests
         await run;
         await IlReplApp.SettleAsync(prompt);
         Assert.IsEmpty(AppTest.Echoes(transcript));
+    }
+
+    /// <summary>
+    /// A documentation target chosen with Tab stays in view when a resize wraps the text above it onto more rows.
+    /// </summary>
+    [TestMethod]
+    public async Task CompletionHelp_KeepsSelectedTargetVisibleAcrossResize()
+    {
+        var ct = TestContext.CancellationToken;
+        await using var engine = await HostPaths.StartEngineAsync(ct);
+        PromptState prompt = null!;
+        var adapter = new ScriptedPresentationAdapter(80, 24);
+        await using var terminal = IlReplApp.Configure(Hex1b.Hex1bTerminal.CreateBuilder(), engine, new Transcript(),
+            onPrompt: state => prompt = state).WithPresentation(adapter).Build();
+        var run = terminal.RunAsync(ct);
+        var auto = new Hex1bTerminalAutomator(terminal, defaultTimeout: AppTest.Timeout);
+        await auto.WaitUntilTextAsync("il[1]>");
+        await auto.TypeAsync("constr", ct: ct);
+        await auto.WaitUntilTextAsync("opcodes");
+        await auto.KeyAsync(Hex1bKey.F1, ct: ct);
+        await auto.WaitUntilAsync(snapshot => snapshot.GetLine(0).StartsWith("help ·", StringComparison.Ordinal));
+        await auto.TabAsync(ct: ct);
+        await auto.WaitUntilAsync(_ => prompt.HelpInputSequence == 2, description: "Tab selects the documentation target");
+        adapter.Resize(24, 6);
+        await auto.WaitUntilAsync(snapshot => snapshot.Height == 6 && string.Concat(Enumerable.Range(0, snapshot.Height)
+                .Select(row => snapshot.GetLine(row).Trim())).Contains(
+                    InstructionReference.For("constrained.").DocumentationUrl, StringComparison.Ordinal),
+            description: "the resized help still shows the selected target");
+        await auto.Ctrl().KeyAsync(Hex1bKey.Q, ct: ct);
+        await run;
+        await IlReplApp.SettleAsync(prompt);
     }
 
     /// <summary>

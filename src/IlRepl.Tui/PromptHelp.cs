@@ -22,11 +22,24 @@ public sealed class PromptHelp
     private bool _hasDiagnostic;
     private IReadOnlyList<TranscriptLine> _details = [];
     private List<HelpAction> _actions = [];
+    private int _scroll;
+    private bool _followsAction;
 
     /// <summary>
     /// The first wrapped content row shown in the viewport.
     /// </summary>
-    public int Scroll { get; set; }
+    /// <remarks>
+    /// Setting it is a manual scroll, so the viewport stops following the selected action.
+    /// </remarks>
+    public int Scroll
+    {
+        get => _scroll;
+        set
+        {
+            _scroll = value;
+            _followsAction = false;
+        }
+    }
 
     /// <summary>
     /// The action selected by Tab or Shift+Tab.
@@ -238,10 +251,23 @@ public sealed class PromptHelp
         }
 
         SelectedAction = selected;
-        var rows = Lines(width);
-        var target = Enumerable.Range(0, rows.Count).First(index => rows[index].Action == SelectedAction);
-        Scroll = Math.Clamp(target, 0, Math.Max(0, rows.Count - Math.Max(1, height)));
+        _followsAction = true;
+        Fit(Rows(width), height);
         PublishTarget(state);
+    }
+
+    /// <summary>
+    /// Keeps the viewport inside the content and on the action chosen with Tab until the user scrolls away.
+    /// </summary>
+    /// <remarks>
+    /// An analysis refresh or a resize can add or remove rows above the action after Tab has already scrolled to it.
+    /// </remarks>
+    /// <param name="rows">The wrapped content about to be shown.</param>
+    /// <param name="height">The number of visible content rows.</param>
+    internal void Fit(IReadOnlyList<(TranscriptLine Line, int Action)> rows, int height)
+    {
+        var target = _followsAction ? rows.TakeWhile(row => row.Action != SelectedAction).Count() : _scroll;
+        _scroll = Math.Clamp(target, 0, Math.Max(0, rows.Count - Math.Max(1, height)));
     }
 
     /// <summary>

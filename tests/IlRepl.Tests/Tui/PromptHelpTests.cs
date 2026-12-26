@@ -182,6 +182,42 @@ public sealed class PromptHelpTests
     }
 
     /// <summary>
+    /// A target chosen with Tab stays in view when refreshed evidence adds rows above it, until the user scrolls away.
+    /// </summary>
+    [TestMethod]
+    public async Task Refresh_KeepsSelectedTargetVisibleWhenEvidenceReturns()
+    {
+        const int width = 22;
+        const int height = 3;
+        await using var engine = new InProcessEngine();
+        var state = await StateAsync(engine, "constr");
+        var complete = state.Analysis!;
+        Assert.IsNotEmpty(complete.Diagnostics);
+
+        // A host assembly load restarts the analysis, so the help briefly has no diagnostic.
+        state.Analysis = null;
+        PromptHelp.Open(state, engine.Catalog);
+        var help = state.Help!;
+        var url = Assert.ContainsSingle(help.Actions).Url;
+        help.MoveAction(state, backwards: false, width, height);
+        var rows = help.Rows(width).Count;
+        Assert.AreEqual(url, Target());
+
+        state.Analysis = complete;
+        help.Refresh(state, engine.Catalog);
+        Assert.IsGreaterThan(rows, help.Rows(width).Count);
+        help.Fit(help.Rows(width), height);
+        Assert.AreEqual(url, Target());
+
+        help.Scroll = 0;
+        help.Fit(help.Rows(width), height);
+        Assert.AreEqual(0, help.Scroll);
+
+        string Target() => string.Concat(help.Rows(width).Skip(help.Scroll).Take(height)
+            .Where(row => row.Action == 0).Select(row => row.Line.PlainText[2..]));
+    }
+
+    /// <summary>
     /// Opening, scrolling, selecting a link, and closing help preserve the document, selection, undo history, and completion index.
     /// </summary>
     [TestMethod]
