@@ -43,7 +43,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.400'
+          dotnet-version: '10.0.405'
 
       - name: Check the generated startup catalog
         run: dotnet run --file scripts/Generate-BootstrapCatalog.cs -c Release -- --check
@@ -83,7 +83,7 @@ jobs:
         run: >-
           docker run --rm
           -v "$PWD:/repo" -w /repo
-          mcr.microsoft.com/dotnet/sdk:10.0.400-alpine3.23
+          mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24
           sh -c 'apk add --no-cache build-base icu-libs libstdc++ &&
           dotnet run --file scripts/Generate-BootstrapCatalog.cs -c Release -- --check &&
           dotnet test --project tests/IlRepl.Tests/IlRepl.Tests.csproj -c Release
@@ -129,7 +129,7 @@ jobs:
         if: ${{ !startsWith(matrix.rid, 'linux-musl-') }}
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.400'
+          dotnet-version: '10.0.405'
 
       - name: Prepare Windows file-lock diagnostics
         if: startsWith(matrix.rid, 'win-')
@@ -152,7 +152,7 @@ jobs:
         run: >-
           docker run --rm
           -v "$PWD:/repo" -w /repo
-          mcr.microsoft.com/dotnet/sdk:10.0.400-alpine3.23
+          mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24
           sh -c 'apk add --no-cache build-base clang lld zlib-dev icu-libs libstdc++ &&
           dotnet run --file scripts/Publish-NativeAot.cs --
           --rid ${{ matrix.rid }} --package-version 0.0.0-ci'
