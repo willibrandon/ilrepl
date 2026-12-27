@@ -7,7 +7,7 @@
   <ItemGroup>
     <PackageVersion Include="Hex1b" Version="0.175.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
-    <PackageVersion Include="Microsoft.Diagnostics.NETCore.Client" Version="0.2.750501" />
+    <PackageVersion Include="Microsoft.Diagnostics.NETCore.Client" Version="0.2.756701" />
     <PackageVersion Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.0" />
     <PackageVersion Include="Microsoft.ILVerification" Version="10.0.13" />
     <PackageVersion Include="Mono.Cecil" Version="0.11.6" />
